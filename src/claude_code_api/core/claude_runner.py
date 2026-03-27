@@ -2,8 +2,12 @@
 
 import asyncio
 import json
+import os
 from dataclasses import dataclass
+from pathlib import Path
 from collections.abc import AsyncIterator
+
+_NEUTRAL_CWD: str = str(Path.home())
 
 
 @dataclass
@@ -61,17 +65,45 @@ class ClaudeRunner:
         cli_path: str = "claude",
         timeout: int = 300,
         max_budget_usd: float | None = None,
+        anthropic_api_key: str | None = None,
+        anthropic_base_url: str | None = None,
     ) -> None:
         """
         Business Logic（为什么需要这个函数）:
-            初始化 CLI 运行器，配置可执行路径、超时和预算限制
+            初始化 CLI 运行器，配置可执行路径、超时、预算限制以及 Anthropic API 连接参数
 
         Code Logic（这个函数做什么）:
-            存储配置参数供后续调用使用
+            存储配置参数供后续调用使用，构建子进程环境变量（注入 API key 和 base URL）
         """
         self._cli_path: str = cli_path
         self._timeout: int = timeout
         self._max_budget_usd: float | None = max_budget_usd
+        self._env: dict[str, str] | None = self._build_env(
+            anthropic_api_key, anthropic_base_url
+        )
+
+    @staticmethod
+    def _build_env(
+        api_key: str | None,
+        base_url: str | None,
+    ) -> dict[str, str] | None:
+        """
+        Business Logic（为什么需要这个函数）:
+            Claude CLI 通过环境变量 ANTHROPIC_API_KEY / ANTHROPIC_BASE_URL 读取连接配置，
+            需要在子进程中注入这些变量以支持自定义 API 端点和密钥
+
+        Code Logic（这个函数做什么）:
+            如果配置了 api_key 或 base_url，则复制当前环境变量并覆盖对应项；
+            否则返回 None（子进程继承父进程环境）
+        """
+        if not api_key and not base_url:
+            return None
+        env: dict[str, str] = os.environ.copy()
+        if api_key:
+            env["ANTHROPIC_API_KEY"] = api_key
+        if base_url:
+            env["ANTHROPIC_BASE_URL"] = base_url
+        return env
 
     def _build_args(
         self,
@@ -163,6 +195,8 @@ class ClaudeRunner:
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                env=self._env,
+                cwd=_NEUTRAL_CWD,
             )
         )
 
@@ -242,6 +276,8 @@ class ClaudeRunner:
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                env=self._env,
+                cwd=_NEUTRAL_CWD,
             )
         )
 

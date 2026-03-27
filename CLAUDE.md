@@ -55,6 +55,9 @@
 | `CLAUDE_API_DEFAULT_MODEL` | sonnet | 默认模型 |
 | `CLAUDE_API_SESSION_TTL_SECONDS` | 3600 | 会话过期时间 |
 | `CLAUDE_API_REQUEST_TIMEOUT` | 300 | 请求超时(秒) |
+| `CLAUDE_API_AVAILABLE_MODELS` | claude-sonnet-4-6,claude-opus-4-6,claude-haiku-4-5 | 逗号分隔的模型列表，决定 /v1/models 返回内容 |
+| `CLAUDE_API_ANTHROPIC_API_KEY` | None | Anthropic API Key（传递给 CLI） |
+| `CLAUDE_API_ANTHROPIC_BASE_URL` | None | Anthropic API Base URL（代理/中转地址） |
 
 ## 快速启动
 

@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     claude_cli_path: str = "claude"
     default_model: str = "sonnet"
     max_budget_usd: float | None = None
+    anthropic_api_key: str | None = None
+    anthropic_base_url: str | None = None
+    available_models: list[str] = [
+        "claude-sonnet-4-6",
+        "claude-opus-4-6",
+        "claude-haiku-4-5",
+    ]
     session_ttl_seconds: int = 3600
     request_timeout: int = 300
 

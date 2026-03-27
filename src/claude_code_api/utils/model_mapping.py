@@ -28,14 +28,6 @@ MODEL_MAP: dict[str, str] = {
     "haiku": "haiku",
 }
 
-# 可用模型列表（用于 /v1/models 端点）
-AVAILABLE_MODELS: list[dict[str, str]] = [
-    {"id": "claude-opus-4-6", "name": "Claude Opus 4.6"},
-    {"id": "claude-sonnet-4-6", "name": "Claude Sonnet 4.6"},
-    {"id": "claude-haiku-4-5", "name": "Claude Haiku 4.5"},
-]
-
-
 def resolve_model(model_name: str, default: str = "sonnet") -> str:
     """
     Business Logic（为什么需要这个函数）:
@@ -43,7 +35,11 @@ def resolve_model(model_name: str, default: str = "sonnet") -> str:
         Claude Code CLI 能识别的模型参数。
 
     Code Logic（这个函数做什么）:
-        在 MODEL_MAP 中查找 model_name，找到则返回对应的 CLI 模型参数，
-        未找到则返回 default 参数指定的默认值。
+        在 MODEL_MAP 中查找 model_name：
+        - 找到则返回映射后的 CLI 模型参数
+        - 未找到且 model_name 非空则直接透传给 CLI（支持用户自定义模型）
+        - model_name 为空则返回 default
     """
-    return MODEL_MAP.get(model_name, default)
+    if not model_name:
+        return default
+    return MODEL_MAP.get(model_name, model_name)

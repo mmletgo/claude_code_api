@@ -28,7 +28,7 @@ from claude_code_api.api.models import (
     ModelListResponse,
     UsageInfo,
 )
-from claude_code_api.utils.model_mapping import resolve_model, AVAILABLE_MODELS
+from claude_code_api.utils.model_mapping import resolve_model
 from claude_code_api.core.session_manager import SessionManager, SessionResult
 from claude_code_api.core.claude_runner import ClaudeRunner, ClaudeResult, ClaudeRunnerError
 from claude_code_api.core.stream_adapter import adapt_stream
@@ -47,6 +47,8 @@ claude_runner: ClaudeRunner = ClaudeRunner(
     cli_path=_settings.claude_cli_path,
     timeout=_settings.request_timeout,
     max_budget_usd=_settings.max_budget_usd,
+    anthropic_api_key=_settings.anthropic_api_key,
+    anthropic_base_url=_settings.anthropic_base_url,
 )
 
 # ─── 路由 ────────────────────────────────────────────────────
@@ -166,12 +168,12 @@ async def list_models(
 
     models: list[ModelInfo] = [
         ModelInfo(
-            id=m["id"],
+            id=m,
             object="model",
             created=created_timestamp,
             owned_by="anthropic",
         )
-        for m in AVAILABLE_MODELS
+        for m in _settings.available_models
     ]
 
     return ModelListResponse(object="list", data=models)
