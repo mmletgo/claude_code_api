@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -309,7 +310,10 @@ class ClaudeRunner:
                     await process.stderr.read() if process.stderr else b""
                 )
                 stderr_str: str = stderr_bytes.decode("utf-8", errors="replace")
-                raise ClaudeRunnerError(
-                    f"Claude CLI 流式调用返回非零退出码: {process.returncode}",
-                    stderr=stderr_str,
+                # 流式模式下不抛异常（HTTP 头已发送，抛异常会导致 ASGI 崩溃），
+                # 仅记录日志，让流自然结束
+                logging.getLogger(__name__).error(
+                    "Claude CLI 流式调用返回非零退出码: %d, stderr: %s",
+                    process.returncode,
+                    stderr_str,
                 )
