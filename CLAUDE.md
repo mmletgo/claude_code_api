@@ -34,9 +34,10 @@
 - 如果历史消息被修改，自动创建新会话
 
 ### CLI 调用（ClaudeRunner）
-- 非流式：`claude -p --output-format json --bare --permission-mode auto --allowedTools ""`
+- 非流式：`claude -p --output-format json --bare --permission-mode auto --allowedTools WebSearch,WebFetch`
 - 流式：加 `--output-format stream-json --verbose --include-partial-messages`
 - prompt 通过 stdin 传入避免命令行长度限制
+- 默认启用 WebSearch/WebFetch 工具，模型自行判断是否搜索
 
 ### 流式适配（stream_adapter）
 - Claude Code 的 `stream_event` 包裹格式 → OpenAI SSE 格式
@@ -58,6 +59,8 @@
 | `CLAUDE_API_AVAILABLE_MODELS` | claude-sonnet-4-6,claude-opus-4-6,claude-haiku-4-5 | 逗号分隔的模型列表，决定 /v1/models 返回内容 |
 | `CLAUDE_API_ANTHROPIC_API_KEY` | None | Anthropic API Key（传递给 CLI） |
 | `CLAUDE_API_ANTHROPIC_BASE_URL` | None | Anthropic API Base URL（代理/中转地址） |
+| `CLAUDE_API_ENABLE_WEB_SEARCH` | true | 是否启用网络搜索工具 |
+| `CLAUDE_API_ALLOWED_TOOLS` | WebSearch,WebFetch | 允许的工具列表 |
 
 ## 快速启动
 

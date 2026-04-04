@@ -17,7 +17,9 @@ SessionManager 通过 SHA256(system_prompt + first_user_msg) 计算会话指纹�
 
 ## CLI 调用参数
 
-关键参数：`-p`(非交互) `--bare`(跳过钩子) `--permission-mode auto`(自动批准) `--allowedTools ""`(禁用工具)
+关键参数：`-p`(非交互) `--bare`(跳过钩子) `--permission-mode auto`(自动批准)
+工具参数：`--allowedTools WebSearch,WebFetch`（默认启用，模型自行判断是否使用搜索）
+可通过 `enable_web_search=False` 配置回退为 `--allowedTools ""`（禁用全部工具）
 
 流式额外参数：`--output-format stream-json --verbose --include-partial-messages`
 

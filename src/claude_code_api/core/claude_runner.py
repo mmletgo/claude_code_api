@@ -67,6 +67,7 @@ class ClaudeRunner:
         max_budget_usd: float | None = None,
         anthropic_api_key: str | None = None,
         anthropic_base_url: str | None = None,
+        allowed_tools: list[str] | None = None,
     ) -> None:
         """
         Business Logic（为什么需要这个函数）:
@@ -78,6 +79,7 @@ class ClaudeRunner:
         self._cli_path: str = cli_path
         self._timeout: int = timeout
         self._max_budget_usd: float | None = max_budget_usd
+        self._allowed_tools: list[str] | None = allowed_tools
         self._env: dict[str, str] | None = self._build_env(
             anthropic_api_key, anthropic_base_url
         )
@@ -153,8 +155,11 @@ class ClaudeRunner:
         if is_new_session and system_prompt:
             args.extend(["--system-prompt", system_prompt])
 
-        # 禁用工具
-        args.extend(["--allowedTools", ""])
+        # 工具控制
+        if self._allowed_tools:
+            args.extend(["--allowedTools", ",".join(self._allowed_tools)])
+        else:
+            args.extend(["--allowedTools", ""])
 
         # 预算限制
         if self._max_budget_usd is not None:

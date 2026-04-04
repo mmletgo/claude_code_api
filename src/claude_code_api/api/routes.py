@@ -43,12 +43,17 @@ session_manager: SessionManager = SessionManager(
     ttl_seconds=_settings.session_ttl_seconds,
 )
 
+_allowed_tools: list[str] | None = (
+    _settings.allowed_tools if _settings.enable_web_search else None
+)
+
 claude_runner: ClaudeRunner = ClaudeRunner(
     cli_path=_settings.claude_cli_path,
     timeout=_settings.request_timeout,
     max_budget_usd=_settings.max_budget_usd,
     anthropic_api_key=_settings.anthropic_api_key,
     anthropic_base_url=_settings.anthropic_base_url,
+    allowed_tools=_allowed_tools,
 )
 
 # ─── 路由 ────────────────────────────────────────────────────

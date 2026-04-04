@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     ]
     session_ttl_seconds: int = 3600
     request_timeout: int = 300
+    enable_web_search: bool = True
+    allowed_tools: list[str] = ["WebSearch", "WebFetch"]
 
     model_config = SettingsConfigDict(
         env_prefix="CLAUDE_API_",
