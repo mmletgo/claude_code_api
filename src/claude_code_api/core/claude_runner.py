@@ -156,10 +156,9 @@ class ClaudeRunner:
         if is_new_session and system_prompt:
             args.extend(["--system-prompt", system_prompt])
 
-        # 工具控制
-        if self._allowed_tools:
-            args.extend(["--allowedTools", ",".join(self._allowed_tools)])
-        else:
+        # 工具控制：启用搜索时不传 --allowedTools（允许所有工具），
+        # 否则传 --allowedTools ""（禁用所有工具）
+        if not self._allowed_tools:
             args.extend(["--allowedTools", ""])
 
         # 预算限制
